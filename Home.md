@@ -1,16 +1,11 @@
 Software requirements
 =====================
 - Java 11 (OpenJDK)
+- Java 8
 - Gradle 5.x
 - Tomcat 8
 - Solr 7.1 + ZooKeeper 3.4.10
 - PostgreSQL 10 (via Docker)
-
-I’ll divide the document into the following:
-- Filesystem
-- Postgres
-- Solr
-- Code repostiories
 
 Code
 ====
@@ -30,7 +25,7 @@ git clone --recurse-submodules https://github.com/ebi-gene-expression-group/atla
 
 **IMPORTANT**: `atlas-web-single-cell` needs for `atlas-web-core` to be installed in the same path as specified in [`settings.gradle`](https://github.com/ebi-gene-expression-group/atlas-web-single-cell/blob/master/settings.gradle).
 
-In order to ensure the sanity of the stack, it’s a good idea to run unit tests (by convention we append the suffix `Test` to our unit tests and `IT` to our integration tests):
+In order to ensure the sanity of the stack, it’s a good idea to run unit tests (by convention we append the suffix `Test` to our unit tests and `IT` to our integration tests). We’ll need Java 11:
 ```bash
 cd atlas-web-core
 ./gradlew -PtestResultsPath=ut test --tests *Test
@@ -80,4 +75,56 @@ docker stop scxa-pg10
 
 Solr
 ====
+In this section we’ll create a SolrCloud instance composed of a one-node ZooKeeper ensemble and two Solr nodes. ZooKeeper listens by default to port 2181 and the Solr nodes will be listening to ports 8983 and 8984.
 
+Download [Solr 7.1.0](https://archive.apache.org/dist/lucene/solr/7.1.0/solr-7.1.0.tgz) and [ZooKeeper 3.4.10](http://archive.apache.org/dist/zookeeper/zookeeper-3.4.10/zookeeper-3.4.10.tar.gz). **Both require Java 8, so for this section point `JAVA_HOME` at a suitable JDK/JRE and have its `bin` directory in your path**. Lastly, download the prepopulated Single Cell Expression Atlas SolrCloud collections from http://ftp.ebi.ac.uk/pub/databases/microarray/data/atlas/test/solrcloud.tgz.
+
+Create a `solr` directory anywhere on your filesystem and extract the Solr and ZooKeeper binaries, and the prepopulated SolrCloud collections. We want the directory structure below:
+```
+├── solr-7.1.0          # Solr 7.1.0 binary
+├── zookeeper-3.4.10    # ZooKeeper 3.4.10 binary
+└── solrcloud           # Contents of solrcloud.tgz
+    ├── node1
+    ├── node2
+    └── zk
+```
+
+The only change needed to correctly run ZooKeeper is to edit the `dataDir` property in line 11 of `solrcloud/zk/zoo.cfg`, so that it contains the absolute path of `solrcloud/zk/data`. Save the changes and run ZooKeeper (set the values of `SOLR_CLOUD`, `ZK_DIST` and:
+```bash
+ZOO_LOG_DIR=./solrcloud/zk/log ./zookeeper-3.4.10/bin/zkServer.sh start ./solrcloud/zk/zoo.cfg
+```
+
+If everything went well, you should see the following:
+```
+ZooKeeper JMX enabled by default
+Using config: ./solrcloud/zk/zoo.cfg
+Starting zookeeper ... STARTED
+```
+
+To further check that ZooKeeper is running properly, run the following:
+```bash
+echo "stat" | nc localhost 2181
+```
+
+And you should see something like this:
+```
+Zookeeper version: 3.4.10-39d3a4f269333c922ed3db283be479f9deacaa0f, built on 03/23/2017 10:13 GMT
+Clients:
+ /0:0:0:0:0:0:0:1:43772[0](queued=0,recved=1,sent=0)
+
+Latency min/avg/max: 0/0/0
+Received: 1
+Sent: 0
+Connections: 1
+Outstanding: 0
+Zxid: 0x4c0ed
+Mode: standalone
+Node count: 465
+```
+
+Now it’s time to start the Solr cores:
+```
+SOLR_LOGS_DIR=./solrcloud/node1/log ./solr-7.1.0/bin/solr start -c -s ./solrcloud/node1 -p 8983 -m 2g -z localhost:2181 -Denable.runtime.lib=true
+SOLR_LOGS_DIR=./solrcloud/node2/log ./solr-7.1.0/bin/solr start -c -s ./solrcloud/node2 -p 8984 -m 2g -z localhost:2181 -Denable.runtime.lib=true
+```
+ that /test/solrcloud.tgz.
