@@ -89,7 +89,7 @@ Create a `solr` directory anywhere on your filesystem and extract the Solr and Z
     └── zk
 ```
 
-The only change needed to correctly run ZooKeeper is to edit the `dataDir` property in line 11 of `solrcloud/zk/zoo.cfg`, so that it contains the absolute path of `solrcloud/zk/data`. Save the changes and run ZooKeeper (set the values of `SOLR_CLOUD`, `ZK_DIST` and:
+The only change needed to correctly run ZooKeeper is to edit the `dataDir` property in line 11 of `solrcloud/zk/zoo.cfg`, so that it contains the absolute path of `solrcloud/zk/data`. Save the changes and run ZooKeeper:
 ```bash
 ZOO_LOG_DIR=./solrcloud/zk/log ./zookeeper-3.4.10/bin/zkServer.sh start ./solrcloud/zk/zoo.cfg
 ```
@@ -127,4 +127,12 @@ Now it’s time to start the Solr cores:
 SOLR_LOGS_DIR=./solrcloud/node1/log ./solr-7.1.0/bin/solr start -c -s ./solrcloud/node1 -p 8983 -m 2g -z localhost:2181 -Denable.runtime.lib=true
 SOLR_LOGS_DIR=./solrcloud/node2/log ./solr-7.1.0/bin/solr start -c -s ./solrcloud/node2 -p 8984 -m 2g -z localhost:2181 -Denable.runtime.lib=true
 ```
- that /test/solrcloud.tgz.
+
+A successful start of the Solr processes above will display a message like:
+```
+Waiting up to 180 seconds to see Solr running on port 8983 [|]  
+Started Solr server on port 8983 (pid=300471). Happy searching!
+```
+
+If everything went well you should be able to visit Solr’s admin web UI on `localhost:8983`. Click on the collections dropdown to the left and check they’re all there:
+file:///home/amunoz/Desktop/solr-web-ui.png
