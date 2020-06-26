@@ -44,7 +44,7 @@ BUILD SUCCESSFUL in 28s
 <-------------> 0% WAITING
 ```
 
-In order to run integration tests and the application proper we’ll need to prepare the data files, PostgreSQL and Solr.
+In order to run the application we’ll need to prepare the data files, PostgreSQL and Solr.
 
 Data files
 ==========
@@ -134,5 +134,16 @@ Waiting up to 180 seconds to see Solr running on port 8983 [|]
 Started Solr server on port 8983 (pid=300471). Happy searching!
 ```
 
-If everything went well you should be able to visit Solr’s admin web UI on `localhost:8983`. Click on the collections dropdown to the left and check they’re all there:
-![Single Cell Expression Atlas SolrCloud web UI screenshot](https://imgur.com/a/mTnTQA6)
+If everything went well you should be able to open Solr’s admin web UI on `localhost:8983`. Click on the collections dropdown to the left and check they’re all there:
+
+![Single Cell Expression Atlas SolrCloud web UI screenshot](https://i.imgur.com/d46i5Bz.png)
+
+Web
+===
+Generate the WAR of the application:
+```
+cd atlas-web-single-cell
+./gradlew war
+``` 
+
+You will find it in `atlas-web-single-cell/build/libs/sc.war`. For both development and production we use Tomcat 8 but in principle any javax.servlet container web server will do. We’d be very happy if you let us know about
