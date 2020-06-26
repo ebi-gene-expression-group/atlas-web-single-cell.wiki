@@ -135,4 +135,4 @@ Started Solr server on port 8983 (pid=300471). Happy searching!
 ```
 
 If everything went well you should be able to visit Solr’s admin web UI on `localhost:8983`. Click on the collections dropdown to the left and check they’re all there:
-file:///home/amunoz/Desktop/solr-web-ui.png
+![Single Cell Expression Atlas SolrCloud web UI screenshot](https://imgur.com/a/mTnTQA6)
