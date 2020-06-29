@@ -3,7 +3,7 @@ Software requirements
 - Java 11 (OpenJDK)
 - Java 8
 - Gradle 5.x
-- Tomcat 8
+- Tomcat 8 (or any other Java 7 EE web server)
 - Solr 7.1 + ZooKeeper 3.4.10
 - PostgreSQL 10 (via Docker)
 
@@ -146,4 +146,4 @@ cd atlas-web-single-cell
 ./gradlew war
 ``` 
 
-You will find it in `atlas-web-single-cell/build/libs/sc.war`. For both development and production we use Tomcat 8 but in principle any javax.servlet container web server will do. We’d be very happy if you let us know about
+You will find it in `atlas-web-single-cell/build/libs/sc.war`. For both development and production we use Tomcat 8 but in principle any `javax.servlet`-implementing web server will do. If you use a different web server than Tomcat 8 we’d be very interested in knowing your outcome. Additionally, there are many IDEs that can automate this step, and the scope for such workflows fall outside this guide.
