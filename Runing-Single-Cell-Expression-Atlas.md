@@ -6,6 +6,7 @@ Software requirements
 - Tomcat 8 (or any other Java 7 EE web server)
 - Solr 7.1 + ZooKeeper 3.4.10
 - PostgreSQL 10 (via Docker)
+- Docker
 
 Code
 ====
